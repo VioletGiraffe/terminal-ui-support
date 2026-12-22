@@ -15,6 +15,7 @@ application logic.
 | Running a program in the terminal, the clipboard, win32-input-mode | `src/ctuiterminal.{h,cpp}` |
 | Qt's messages in a log file | `src/ctuilogfile.{h,cpp}` |
 | Tests: an application in a pseudo-terminal, and the screen it draws | `test-harness/cterminalsession.{h,cpp}`, `test-harness/cterminalscreen.{h,cpp}` |
+| Tests: keys and mouse input as a terminal sends them | `test-harness/terminalinput.h` |
 | Tests: stand-ins for the programs the application starts | `test-harness/standinprograms.{h,cpp}` |
 | Turbo Vision as a static library | `tvision-lib/tvision-lib.pro` |
 

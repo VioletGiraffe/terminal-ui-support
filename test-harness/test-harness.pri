@@ -12,6 +12,7 @@ SOURCES += \
 HEADERS += \
 	$$PWD/cterminalscreen.h \
 	$$PWD/cterminalsession.h \
-	$$PWD/standinprograms.h
+	$$PWD/standinprograms.h \
+	$$PWD/terminalinput.h
 
 linux*|freebsd: LIBS += -lutil # forkpty
