@@ -1,7 +1,14 @@
 # terminal-ui-support
 
-Code shared by terminal front ends built on [Turbo Vision](https://github.com/magiblot/tvision) and QtCore. It holds no
-application logic.
+Building blocks for C++ terminal user interfaces (TUI) built on [Turbo Vision](https://github.com/magiblot/tvision) and
+QtCore: Turbo Vision dialogs that take `QString`, a list view for more than 32,767 rows, input fields with saved
+histories, an RGB palette, the clipboard over SSH (OSC 52), and running an editor or a shell in the terminal.
+
+It also holds a test harness for terminal applications, which runs the real program in a pseudo-terminal, sends it keys
+and mouse input and reads the screen it draws, and a qmake project that builds Turbo Vision as a static library.
+
+It holds no application logic. It began as part of [File Commander](https://github.com/VioletGiraffe/file-commander)'s
+terminal UI.
 
 ## Source map
 
