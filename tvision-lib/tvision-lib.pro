@@ -5,7 +5,7 @@ TARGET   = tvision
 CONFIG += staticlib warn_off
 CONFIG -= qt
 
-include(../../global.pri)
+include(../config.pri)
 
 Release:OUTPUT_DIR=release
 Debug:OUTPUT_DIR=debug
@@ -13,7 +13,7 @@ Debug:OUTPUT_DIR=debug
 DESTDIR     = ../../bin/$${OUTPUT_DIR}
 OBJECTS_DIR = ../../build/$${OUTPUT_DIR}/$${TARGET}
 
-TVISION = $$clean_path($$PWD/../../tvision)
+TVISION = $$clean_path($$PWD/../tvision)
 
 INCLUDEPATH += \
 	$$TVISION/include \

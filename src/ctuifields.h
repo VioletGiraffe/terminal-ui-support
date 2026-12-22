@@ -18,19 +18,6 @@ RESTORE_COMPILER_WARNINGS
 // Read when the application starts.
 extern ushort historySize;
 
-// Turbo Vision's history ids are global: every dialog's are here, so that none are shared
-enum FieldHistoryId : uchar
-{
-	findNameHistoryId = 1,
-	findContentsHistoryId,
-	findSearchInHistoryId,
-	batchRenameNameMaskHistoryId,
-	batchRenameExtensionMaskHistoryId,
-	batchRenameFindHistoryId,
-	batchRenameReplaceWithHistoryId,
-	viewerFindHistoryId
-};
-
 [[nodiscard]] QString inputText(const TInputLine* input);
 // Selects all of it, so typing replaces it
 void setInputText(TInputLine* input, const QString& text);
@@ -39,15 +26,16 @@ void setInputText(TInputLine* input, const QString& text);
 void setChecked(TCheckBoxes* checkBoxes, std::initializer_list<bool> checked);
 [[nodiscard]] bool isChecked(TCheckBoxes* checkBoxes, int item);
 
-// A field's earlier texts, most recent first, under the settings key of the GUI's field: the two front ends share them
+// A field's earlier texts, most recent first, kept in QSettings under settingsKey
 class CTuiSavedFieldHistory
 {
 public:
-	// Loads the texts, and the newest that fit into Turbo Vision's history
-	CTuiSavedFieldHistory(QString settingsKey, FieldHistoryId historyId);
+	// Loads the texts, and the newest that fit into Turbo Vision's history.
+	// historyId: Turbo Vision's history ids are global, so every field of the application needs its own.
+	CTuiSavedFieldHistory(QString settingsKey, uchar historyId, qsizetype maxSavedEntries);
 
 	[[nodiscard]] QString mostRecent() const { return _entries.value(0); }
-	// Moves the text to the front and saves the history, at most FIELD_HISTORY_MAX_ENTRIES of it. Empty text is not recorded.
+	// Moves the text to the front and saves the history, at most maxSavedEntries of it. Empty text is not recorded.
 	void record(const QString& text);
 	// The button beside `input` that opens the list. It never records the field's text: the dialog calls record().
 	[[nodiscard]] THistory* newButton(const TRect& bounds, TInputLine* input) const;
@@ -55,7 +43,8 @@ public:
 private:
 	QStringList _entries;
 	const QString _settingsKey;
-	const FieldHistoryId _historyId;
+	const uchar _historyId;
+	const qsizetype _maxSavedEntries;
 };
 
 struct FieldWithHistory

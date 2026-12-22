@@ -1,7 +1,5 @@
 #pragma once
 
-#include "fileoperations/usermessage.h"
-
 #include "compiler/compiler_warnings_control.h"
 
 #define Uses_TButton
@@ -127,7 +125,6 @@ struct DialogAnswer
 [[nodiscard]] DialogAnswer execDialog(const DialogSpec& spec);
 
 void showMessage(const QString& title, const QString& text);
-void showUserMessage(const UserMessage& message);
 [[nodiscard]] bool confirmed(const QString& title, const QString& question, const QString& actionLabel, const QString& declineLabel = QStringLiteral("Cancel"));
 // A text input with the action button (0), which Enter in the input line presses, and Cancel
 [[nodiscard]] DialogSpec textPrompt(const QString& title, const DialogLine& label, const QString& text, const QString& actionLabel);

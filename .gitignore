@@ -1,0 +1,9 @@
+*.pdb
+*.Debug
+*.Release
+*.vc*proj
+*.filters
+*.user
+*.sln
+Makefile
+.qmake.stash

@@ -395,11 +395,6 @@ void showMessage(const QString& title, const QString& text)
 	(void)execDialog(message);
 }
 
-void showUserMessage(const UserMessage& message)
-{
-	showMessage(message.title, message.text);
-}
-
 bool confirmed(const QString& title, const QString& question, const QString& actionLabel, const QString& declineLabel)
 {
 	DialogSpec confirmation;

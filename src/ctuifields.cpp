@@ -1,8 +1,6 @@
 #include "ctuifields.h"
 #include "ctuidialogs.h"
 
-#include "settings.h"
-
 #define Uses_TLabel
 DISABLE_COMPILER_WARNINGS
 #include <tvision/tv.h>
@@ -62,10 +60,11 @@ bool isChecked(TCheckBoxes* checkBoxes, int item)
 	return checkBoxes->mark(item) != False;
 }
 
-CTuiSavedFieldHistory::CTuiSavedFieldHistory(QString settingsKey, const FieldHistoryId historyId) :
+CTuiSavedFieldHistory::CTuiSavedFieldHistory(QString settingsKey, const uchar historyId, const qsizetype maxSavedEntries) :
 	_entries(QSettings{}.value(settingsKey).toStringList()),
 	_settingsKey(std::move(settingsKey)),
-	_historyId(historyId)
+	_historyId(historyId),
+	_maxSavedEntries(maxSavedEntries)
 {
 	// The newest entries that fit, added oldest first: Turbo Vision keeps a history's most recent entry last
 	std::vector<QByteArray> newestFirst;
@@ -86,8 +85,8 @@ void CTuiSavedFieldHistory::record(const QString& text)
 
 	_entries.removeAll(text);
 	_entries.push_front(text);
-	if (_entries.size() > FIELD_HISTORY_MAX_ENTRIES)
-		_entries.resize(FIELD_HISTORY_MAX_ENTRIES);
+	if (_entries.size() > _maxSavedEntries)
+		_entries.resize(_maxSavedEntries);
 	QSettings{}.setValue(_settingsKey, _entries);
 	addToTurboVisionHistory(_historyId, text.toUtf8());
 }
