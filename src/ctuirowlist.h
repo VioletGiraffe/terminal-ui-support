@@ -33,6 +33,7 @@ public:
 	void setState(ushort aState, Boolean enable) override;
 
 protected:
+	// May drop below the cursor's row before rowsChanged(), such as to 0 while the rows are replaced: a resize then moves neither the cursor nor the scroll position
 	[[nodiscard]] virtual int rowCount() const noexcept = 0;
 	// Called when the user moves the cursor to another row
 	virtual void cursorMovedByUser() {}

@@ -150,6 +150,13 @@ bool CTuiRowList::cursorIsShownOn(const int row) const noexcept
 
 void CTuiRowList::scrollToCursor()
 {
+	// The rows are gone until rowsChanged(), which needs the scroll position as it was
+	if (_cursorRow > 0 && _cursorRow >= rowCount())
+	{
+		drawView();
+		return;
+	}
+
 	const int visibleRows = std::max(size.y, 1);
 	const int maxTopRow = std::max(rowCount() - visibleRows, 0);
 	_topRow = std::clamp(_topRow, std::max(_cursorRow - visibleRows + 1, 0), std::min(_cursorRow, maxTopRow));
