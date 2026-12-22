@@ -98,7 +98,7 @@ void freeDrawBuffers(TGroup& group)
 	}, nullptr);
 }
 
-std::expected<void, QString> runInTerminal(const QString& program, const QStringList& arguments, const QString& workingDir, bool waitForEnter)
+std::expected<int, QString> runInTerminal(const QString& program, const QStringList& arguments, const QString& workingDir, const WaitForEnter waitForEnter)
 {
 	QProcess process;
 	process.setProgram(program);
@@ -125,10 +125,13 @@ std::expected<void, QString> runInTerminal(const QString& program, const QString
 
 	process.start();
 	const bool started = process.waitForStarted(-1);
+	int exitCode = -1;
 	if (started)
 	{
 		process.waitForFinished(-1);
-		if (waitForEnter)
+		if (process.exitStatus() == QProcess::NormalExit)
+			exitCode = process.exitCode();
+		if (waitForEnter == WaitForEnter::Yes || (waitForEnter == WaitForEnter::AfterFailure && exitCode != 0))
 		{
 			std::fputs(qUtf8Printable(QStringLiteral("\nPress Enter to return to ") + QCoreApplication::applicationName()), stdout);
 			std::fflush(stdout);
@@ -149,7 +152,7 @@ std::expected<void, QString> runInTerminal(const QString& program, const QString
 
 	if (!started)
 		return std::unexpected(process.errorString());
-	return {};
+	return exitCode;
 }
 
 std::expected<void, QString> editFileInTerminal(const QString& filePath)
@@ -166,7 +169,7 @@ std::expected<void, QString> editFileInTerminal(const QString& filePath)
 
 	const QString program = command.takeFirst();
 	command.push_back(QDir::toNativeSeparators(filePath));
-	const std::expected<void, QString> ran = runInTerminal(program, command, QFileInfo{ filePath }.absolutePath(), false);
+	const std::expected<int, QString> ran = runInTerminal(program, command, QFileInfo{ filePath }.absolutePath(), WaitForEnter::No);
 	if (!ran)
 		return std::unexpected(QStringLiteral("%1 did not start: %2").arg(program, ran.error()));
 	return {};

@@ -7,13 +7,16 @@ DISABLE_COMPILER_WARNINGS
 #include <QStringList>
 RESTORE_COMPILER_WARNINGS
 
+#include <cstdint>
 #include <expected>
 
 class TGroup;
 
-// Hands the terminal to the program until it exits. The error: the program did not start.
-// waitForEnter: the program's output stays on screen until Enter is pressed. The prompt names QCoreApplication::applicationName().
-[[nodiscard]] std::expected<void, QString> runInTerminal(const QString& program, const QStringList& arguments, const QString& workingDir, bool waitForEnter);
+// Whether a program's output stays on screen until Enter is pressed. The prompt names QCoreApplication::applicationName().
+enum class WaitForEnter : uint8_t { No, Yes, AfterFailure };
+// Hands the terminal to the program until it exits, and returns its exit code; -1 if it crashed. The error: the program did not start.
+// AfterFailure waits after any exit code but 0.
+[[nodiscard]] std::expected<int, QString> runInTerminal(const QString& program, const QStringList& arguments, const QString& workingDir, WaitForEnter waitForEnter);
 // Opens the file in the user's editor, until it exits: VISUAL or EDITOR, else a common one found in PATH. The error, for the user: none was found or it did not start.
 [[nodiscard]] std::expected<void, QString> editFileInTerminal(const QString& filePath);
 // The clipboard of the computer the user types on: over SSH the terminal's (OSC 52), otherwise Turbo Vision's choice.
