@@ -53,6 +53,7 @@ terminal UI.
   the application appends the entries of its own views.
 - Turbo Vision uses true colour only when `COLORTERM` is `truecolor` or `24bit`. SSH does not pass it on by default:
   `SetEnv COLORTERM=truecolor` in the client's SSH config does, where the server's `AcceptEnv` allows it.
+- `suspend()` and `resume()` keep the terminal size from before: `setScreenMode(TDisplay::smUpdate)` reads it again.
 - Enter and Esc in a dialog, and a button press, reach the dialog as an event queued with `putEvent`, which the next
   `getEvent` returns. A dialog opened before then takes that event. A `getEvent` override that ends its dialog fetches
   nothing in that call, or the closing dialog would handle the event.

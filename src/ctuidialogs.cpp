@@ -306,20 +306,24 @@ DialogAnswer execDialog(const DialogSpec& spec)
 
 	// Rows other than the text: the frame, the margins around the text, and a blank row above each further part
 	const int otherRows = 4 + (spec.inputText ? 2 : 0) + (spec.checkBoxLabel.isEmpty() ? 0 : 2) + 2 * (int)buttonRows.size();
-	if (const int maxTextRows = std::max(desktopSize.y - otherRows, 1); textLines.size() > maxTextRows)
-	{
-		textLines.resize(maxTextRows - 1);
-		textLines.push_back(QStringLiteral("..."));
-	}
+	const int textRows = std::min((int)textLines.size(), std::max(desktopSize.y - otherRows, 1));
 
 	const int width = contentWidth + 2 * margin;
 	const int left = margin, right = margin + contentWidth;
-	auto* dialog = new CTuiChoiceDialog({ 0, 0, width, (int)textLines.size() + otherRows }, spec.title);
+	auto* dialog = new CTuiChoiceDialog({ 0, 0, width, textRows + otherRows }, spec.title);
 	dialog->ignoresEnter = !spec.defaultButton;
 
 	int y = 2;
-	dialog->insert(new CTuiTextView({ left, y, right, y + (int)textLines.size() }, textLines));
-	y += (int)textLines.size();
+	TScrollBar* textScrollBar = nullptr;
+	if (textRows < textLines.size())
+	{
+		textScrollBar = new TScrollBar({ right + 1, y, right + 2, y + textRows });
+		textScrollBar->options |= ofPostProcess; // It takes the scrolling keys that the focused control leaves
+		textScrollBar->setParams(0, 0, (int)textLines.size() - textRows, std::max(textRows - 1, 1), 1);
+		dialog->insert(textScrollBar);
+	}
+	dialog->insert(new CTuiTextView({ left, y, right, y + textRows }, textLines, textScrollBar));
+	y += textRows;
 
 	if (spec.inputText)
 	{

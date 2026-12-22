@@ -4,7 +4,9 @@
 
 #define Uses_TButton
 #define Uses_TDrawBuffer
+#define Uses_TEvent
 #define Uses_TPalette
+#define Uses_TScrollBar
 #define Uses_TView
 #define Uses_TWindow
 DISABLE_COMPILER_WARNINGS
@@ -33,7 +35,14 @@ void setTitle(TWindow& window, const QString& title);
 class CTuiTextView final : public TView
 {
 public:
-	CTuiTextView(const TRect& bounds, QStringList lines) : TView(bounds), _lines(std::move(lines)) {}
+	// A scroll bar's value is the first line shown. The bar must outlive this view's last draw.
+	CTuiTextView(const TRect& bounds, QStringList lines, const TScrollBar* verticalScrollBar = nullptr) :
+		TView(bounds),
+		_lines(std::move(lines)),
+		_verticalScrollBar(verticalScrollBar)
+	{
+		eventMask |= evBroadcast;
+	}
 
 	void setLines(QStringList lines)
 	{
@@ -45,14 +54,22 @@ public:
 	{
 		TAttrPair colors = getColor(1);
 		const TColorAttr color = colors[0];
+		const int firstLine = _verticalScrollBar ? _verticalScrollBar->value : 0;
 		for (int row = 0; row < size.y; ++row)
 		{
 			TDrawBuffer buffer;
 			buffer.moveChar(0, ' ', color, (ushort)size.x);
-			if (row < _lines.size())
-				buffer.moveStr(0, stringView(_lines[row].toUtf8()), color, (ushort)size.x);
+			if (const int line = firstLine + row; line < _lines.size())
+				buffer.moveStr(0, stringView(_lines[line].toUtf8()), color, (ushort)size.x);
 			writeLine(0, (short)row, (short)size.x, 1, buffer);
 		}
+	}
+
+	void handleEvent(TEvent& event) override
+	{
+		TView::handleEvent(event);
+		if (event.what == evBroadcast && event.message.command == cmScrollBarChanged && _verticalScrollBar && event.message.infoPtr == _verticalScrollBar)
+			drawView();
 	}
 
 	TPalette& getPalette() const override
@@ -63,6 +80,7 @@ public:
 
 private:
 	QStringList _lines;
+	const TScrollBar* const _verticalScrollBar;
 };
 
 // A window titled with a path: its frame elides the title in the middle, so the start and the file or folder name stay
@@ -121,7 +139,8 @@ struct DialogAnswer
 	bool checked = false;
 };
 
-// Shows the dialog in the middle of the desktop and returns when it closes
+// Shows the dialog in the middle of the desktop and returns when it closes.
+// Lines that do not fit the desktop scroll: with Up, Down, PgUp and PgDn, unless the focused control takes the key, and with the mouse wheel.
 [[nodiscard]] DialogAnswer execDialog(const DialogSpec& spec);
 
 void showMessage(const QString& title, const QString& text);

@@ -14,6 +14,8 @@ class TGroup;
 // Hands the terminal to the program until it exits. The error: the program did not start.
 // waitForEnter: the program's output stays on screen until Enter is pressed. The prompt names QCoreApplication::applicationName().
 [[nodiscard]] std::expected<void, QString> runInTerminal(const QString& program, const QStringList& arguments, const QString& workingDir, bool waitForEnter);
+// Opens the file in the user's editor, until it exits: VISUAL or EDITOR, else a common one found in PATH. The error, for the user: none was found or it did not start.
+[[nodiscard]] std::expected<void, QString> editFileInTerminal(const QString& filePath);
 // The clipboard of the computer the user types on: over SSH the terminal's (OSC 52), otherwise Turbo Vision's choice.
 // Neither path reports whether the copy arrived.
 void copyToClipboard(const QString& text);

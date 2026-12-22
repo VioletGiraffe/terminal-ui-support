@@ -3,12 +3,16 @@
 #define Uses_TClipboard
 #define Uses_TGroup
 #define Uses_TProgram
+#define Uses_TScreen
 DISABLE_COMPILER_WARNINGS
 #include <tvision/tv.h>
 #include <QByteArray>
 #include <QByteArrayView>
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QtEnvironmentVariables>
 RESTORE_COMPILER_WARNINGS
 
@@ -22,6 +26,8 @@ RESTORE_COMPILER_WARNINGS
 #endif
 
 #include <cstdio>
+#include <initializer_list>
+#include <utility>
 
 namespace
 {
@@ -50,6 +56,30 @@ void writeToTerminal(QByteArrayView bytes)
 		::close(tty);
 }
 #endif
+
+// The program and its arguments from the first of the environment variables that holds a command, else the first fallback program found.
+// The program is its full path when PATH has it: Windows completes a bare name only with ".exe", which misses a ".com" program.
+// Empty when there is none.
+[[nodiscard]] QStringList commandFromEnvironment(std::initializer_list<const char*> variables, std::initializer_list<const char*> fallbackPrograms)
+{
+	for (const char* variable : variables)
+	{
+		if (QStringList command = QProcess::splitCommand(qEnvironmentVariable(variable)); !command.isEmpty())
+		{
+			if (QString path = QStandardPaths::findExecutable(command.front()); !path.isEmpty())
+				command.front() = std::move(path);
+			return command;
+		}
+	}
+
+	for (const char* program : fallbackPrograms)
+	{
+		if (QString path = QStandardPaths::findExecutable(QString::fromLatin1(program)); !path.isEmpty())
+			return { std::move(path) };
+	}
+
+	return {};
+}
 } // namespace
 
 void disableWin32InputMode()
@@ -114,10 +144,31 @@ std::expected<void, QString> runInTerminal(const QString& program, const QString
 #endif
 
 	TProgram::application->resume();
-	TProgram::application->redraw();
+	// Reads the terminal's size again and redraws: no resize event arrives for a change made while the program ran
+	TProgram::application->setScreenMode(TDisplay::smUpdate);
 
 	if (!started)
 		return std::unexpected(process.errorString());
+	return {};
+}
+
+std::expected<void, QString> editFileInTerminal(const QString& filePath)
+{
+#ifdef _WIN32
+	QStringList command = commandFromEnvironment({ "VISUAL", "EDITOR" }, { "edit" });
+	const QString noEditorError = QStringLiteral("No editor was found. Install Microsoft Edit (winget install Microsoft.Edit), or set the VISUAL or EDITOR environment variable to an editor program.");
+#else
+	QStringList command = commandFromEnvironment({ "VISUAL", "EDITOR" }, { "nano", "vi" });
+	const QString noEditorError = QStringLiteral("No editor was found. Set the VISUAL or EDITOR environment variable to an editor program.");
+#endif
+	if (command.isEmpty())
+		return std::unexpected(noEditorError);
+
+	const QString program = command.takeFirst();
+	command.push_back(QDir::toNativeSeparators(filePath));
+	const std::expected<void, QString> ran = runInTerminal(program, command, QFileInfo{ filePath }.absolutePath(), false);
+	if (!ran)
+		return std::unexpected(QStringLiteral("%1 did not start: %2").arg(program, ran.error()));
 	return {};
 }
 
