@@ -44,6 +44,11 @@ public:
 
 	void send(std::string_view keys);
 	void send(const QString& text);
+	// Types into the focused input line in one burst, which Turbo Vision takes for a paste (TEventQueue::getKeyOrPasteEvent).
+	// An input line inserts pasted text as typed text, but turns an Enter or Tab inside a paste into a space.
+	// Sends End after the text: a paste ends at the first key that is not text, so the next key stays out of it.
+	// Must type at the end of the field's text: End moves the cursor there.
+	void typeText(const QString& text);
 
 	// Feeds the program's output to the screen until the condition holds; false when the timeout passes first
 	[[nodiscard]] bool waitFor(const std::function<bool(const CTerminalScreen&)>& condition, std::chrono::milliseconds timeout = defaultTimeout);

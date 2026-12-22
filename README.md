@@ -44,7 +44,25 @@ application logic.
   Every colour is a role in the palette chain: a view's palette entry indexes its owner's palette, up to the application
   palette, which holds the colours. `stockApplicationEntries` gives that palette RGB colours for the menus and dialogs;
   the application appends the entries of its own views.
-- Turbo Vision turns on win32-input-mode, which breaks keys over SSH from Windows Terminal: see `disableWin32InputMode`.
+- Turbo Vision uses true colour only when `COLORTERM` is `truecolor` or `24bit`. SSH does not pass it on by default:
+  `SetEnv COLORTERM=truecolor` in the client's SSH config does, where the server's `AcceptEnv` allows it.
 - Enter and Esc in a dialog, and a button press, reach the dialog as an event queued with `putEvent`, which the next
-  `getEvent` returns. A `getEvent` override that ends its dialog fetches nothing in that call, or the closing dialog
-  would handle the event.
+  `getEvent` returns. A dialog opened before then takes that event. A `getEvent` override that ends its dialog fetches
+  nothing in that call, or the closing dialog would handle the event.
+
+## Terminal input
+
+- Turbo Vision turns on win32-input-mode, which breaks keys over SSH from Windows Terminal: see `disableWin32InputMode`.
+- Turbo Vision takes a burst of text keys for a paste, Enter and Tab included, and an input line inserts an Enter or
+  Tab inside a paste as a space. A paste ends at the first key that is not text, so scripted input follows its text
+  with End (`CTerminalSession::typeText`).
+- Which Ctrl combinations arrive depends on how the terminal encodes keys:
+  - The Windows console: all of them, decoded from the scan code. Ctrl+Alt is lost on layouts with AltGr.
+  - A terminal with an extended keyboard protocol that Turbo Vision requests at start (XTerm's modifyOtherKeys, Kitty's,
+    far2l's): all of them.
+  - Any other terminal sends control bytes. Ctrl+H, Ctrl+I, Ctrl+J, Ctrl+M and Ctrl+[ arrive as Backspace, Tab, Enter,
+    Enter and Esc; Ctrl+Shift+letter as Ctrl+letter; Ctrl+digit and most Ctrl+punctuation not at all.
+- Ctrl+C, Ctrl+Z, Ctrl+S and Ctrl+Q arrive as keys: Turbo Vision turns off the terminal's handling of them.
+- The terminal emulator's own shortcuts never arrive, such as Windows Terminal's Ctrl+Tab, Ctrl+V and Ctrl+Shift+D.
+  Inside tmux, its prefix key (Ctrl+B by default) does not arrive either.
+- Ctrl+letter other than H, I, J and M therefore arrives on every terminal, unless the terminal emulator binds it.

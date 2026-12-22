@@ -1,4 +1,5 @@
 #include "cterminalsession.h"
+#include "terminalinput.h"
 
 DISABLE_COMPILER_WARNINGS
 #include <QByteArray>
@@ -352,6 +353,12 @@ void CTerminalSession::send(const QString& text)
 {
 	const QByteArray utf8 = text.toUtf8();
 	write(utf8.constData(), (size_t)utf8.size());
+}
+
+void CTerminalSession::typeText(const QString& text)
+{
+	send(text);
+	send(TerminalKeys::End);
 }
 
 bool CTerminalSession::waitFor(const std::function<bool(const CTerminalScreen&)>& condition, std::chrono::milliseconds timeout)
