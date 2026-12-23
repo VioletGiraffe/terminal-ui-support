@@ -9,7 +9,7 @@ RESTORE_COMPILER_WARNINGS
 
 #include <vector>
 
-// The text a VT terminal shows after receiving a program's output. Colours and modes are ignored.
+// The text a VT terminal shows after receiving a program's output. Colours and modes are ignored, except the cursor's visibility.
 // Covers the sequences Turbo Vision and ConPTY write: cursor movement, erasing, inserting and deleting, line feeds that scroll.
 // Keeps the clipboard writes too.
 class CTerminalScreen
@@ -25,8 +25,10 @@ public:
 	// Every row, numbered, for a test failure's report
 	[[nodiscard]] QString text() const;
 	[[nodiscard]] bool contains(QStringView text) const;
+	// Also reported while the cursor is hidden: it can then be on any row, such as that of a view that no longer has the focus
 	[[nodiscard]] int cursorRow() const noexcept { return _row; }
 	[[nodiscard]] int cursorColumn() const noexcept { return _column; }
+	[[nodiscard]] bool cursorVisible() const noexcept { return _cursorVisible; }
 
 	// Answers to the program's cursor position queries, to be written back to it
 	[[nodiscard]] QByteArray takeReplies();
@@ -51,6 +53,7 @@ private:
 	const int _columns;
 	int _row = 0, _column = 0;
 	int _savedRow = 0, _savedColumn = 0;
+	bool _cursorVisible = true;
 	// Set by a character in the last column: the next character wraps to the next row first
 	bool _wrapPending = false;
 	QString _incompleteSequence;

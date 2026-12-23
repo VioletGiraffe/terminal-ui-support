@@ -155,7 +155,12 @@ qsizetype CTerminalScreen::escape(QStringView text, qsizetype start)
 void CTerminalScreen::csi(QStringView parameters, QChar final)
 {
 	if (!parameters.isEmpty() && (parameters[0] == u'?' || parameters[0] == u'>' || parameters[0] == u'<' || parameters[0] == u'='))
-		return; // Private modes and queries
+	{
+		// Private modes and queries. Mode 25 shows the cursor; one sequence can set several modes.
+		if (parameters[0] == u'?' && (final == u'h' || final == u'l') && parameters.sliced(1).split(u';').contains(u"25"))
+			_cursorVisible = final == u'h';
+		return;
+	}
 
 	std::vector<int> values;
 	for (QStringView part : qTokenize(parameters, u';'))
