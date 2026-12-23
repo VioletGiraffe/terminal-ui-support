@@ -29,6 +29,7 @@ public:
 		QStringList arguments;
 		QString workingDir;
 		QProcessEnvironment environment;
+		bool sixel = false; // The terminal shows Sixel images. No effect on Windows: ConPTY answers the program itself.
 	};
 
 	static constexpr std::chrono::milliseconds defaultTimeout{ 10'000 };

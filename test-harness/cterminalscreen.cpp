@@ -8,9 +8,10 @@ RESTORE_COMPILER_WARNINGS
 #include <algorithm>
 #include <utility>
 
-CTerminalScreen::CTerminalScreen(int rows, int columns) :
+CTerminalScreen::CTerminalScreen(int rows, int columns, bool sixel) :
 	_lines(static_cast<size_t>(rows), QString(columns, u' ')),
-	_columns(columns)
+	_columns(columns),
+	_sixel(sixel)
 {
 }
 
@@ -83,6 +84,14 @@ void CTerminalScreen::osc(QStringView body)
 		_clipboardText = QString::fromUtf8(QByteArray::fromBase64(fields[2].toLatin1()));
 }
 
+void CTerminalScreen::dcs(QStringView body)
+{
+	// A Sixel image is "<numbers>q<data>"
+	const auto introducer = std::ranges::find_if(body, [](const QChar c) { return !c.isDigit() && c != u';'; });
+	if (introducer != body.end() && *introducer == u'q')
+		_sixelImages.push_back({ _row, _column, body.toString() });
+}
+
 qsizetype CTerminalScreen::escape(QStringView text, qsizetype start)
 {
 	if (start + 1 >= text.size())
@@ -118,6 +127,8 @@ qsizetype CTerminalScreen::escape(QStringView text, qsizetype start)
 
 			if (kind == u']')
 				osc(text.sliced(start + 2, end - start - 2));
+			else if (kind == u'P')
+				dcs(text.sliced(start + 2, end - start - 2));
 			return next;
 		}
 		return -1;
@@ -275,6 +286,14 @@ void CTerminalScreen::csi(QStringView parameters, QChar final)
 	case u'n':
 		if (first == 6)
 			_replies += QStringLiteral("\x1b[%1;%2R").arg(_row + 1).arg(_column + 1).toLatin1();
+		break;
+	case u'c':
+		// Attribute 4 is Sixel
+		_replies += _sixel ? "\x1b[?62;4;22c" : "\x1b[?62;22c";
+		break;
+	case u't':
+		if (first == 16 && _sixel)
+			_replies += QStringLiteral("\x1b[6;%1;%2t").arg(sixelCellHeight).arg(sixelCellWidth).toLatin1();
 		break;
 	case u's':
 		_savedRow = _row;

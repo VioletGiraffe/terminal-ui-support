@@ -3,6 +3,7 @@
 #include "compiler/compiler_warnings_control.h"
 
 DISABLE_COMPILER_WARNINGS
+#include <QByteArrayView>
 #include <QString>
 #include <QStringList>
 RESTORE_COMPILER_WARNINGS
@@ -20,6 +21,12 @@ enum class WaitForEnter : uint8_t { No, Yes, AfterFailure };
 [[nodiscard]] std::expected<int, QString> runInTerminal(const QString& program, const QStringList& arguments, const QString& workingDir, WaitForEnter waitForEnter);
 // Opens the file in the user's editor, until it exits: VISUAL or EDITOR, else a common one found in PATH. The error, for the user: none was found or it did not start.
 [[nodiscard]] std::expected<void, QString> editFileInTerminal(const QString& filePath);
+#ifndef _WIN32
+// Writes past Turbo Vision's output buffer, to the terminal it draws on.
+// Turbo Vision does not know of the change: what the bytes draw stays until it writes to the same cells.
+void writeToTerminal(QByteArrayView bytes);
+#endif
+
 // The clipboard of the computer the user types on: over SSH the terminal's (OSC 52), otherwise Turbo Vision's choice.
 // Neither path reports whether the copy arrived.
 void copyToClipboard(const QString& text);

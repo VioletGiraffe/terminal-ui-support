@@ -40,25 +40,6 @@ BOOL WINAPI ignoreInterrupt(DWORD controlType)
 }
 #endif
 
-#ifndef _WIN32
-// Writes past Turbo Vision's output buffer, to the terminal it draws on
-void writeToTerminal(QByteArrayView bytes)
-{
-	const int tty = ::open("/dev/tty", O_WRONLY | O_CLOEXEC);
-	const int fd = tty >= 0 ? tty : STDOUT_FILENO;
-	while (!bytes.isEmpty())
-	{
-		const ssize_t written = ::write(fd, bytes.data(), (size_t)bytes.size());
-		if (written > 0)
-			bytes = bytes.sliced(written);
-		else if (written == 0 || errno != EINTR)
-			break;
-	}
-	if (tty >= 0)
-		::close(tty);
-}
-#endif
-
 // The program and its arguments from the first of the environment variables that holds a command, else the first fallback program found.
 // The program is its full path when PATH has it: Windows completes a bare name only with ".exe", which misses a ".com" program.
 // Empty when there is none.
@@ -176,6 +157,24 @@ std::expected<void, QString> editFileInTerminal(const QString& filePath)
 		return std::unexpected(QStringLiteral("%1 did not start: %2").arg(program, ran.error()));
 	return {};
 }
+
+#ifndef _WIN32
+void writeToTerminal(QByteArrayView bytes)
+{
+	const int tty = ::open("/dev/tty", O_WRONLY | O_CLOEXEC);
+	const int fd = tty >= 0 ? tty : STDOUT_FILENO;
+	while (!bytes.isEmpty())
+	{
+		const ssize_t written = ::write(fd, bytes.data(), (size_t)bytes.size());
+		if (written > 0)
+			bytes = bytes.sliced(written);
+		else if (written == 0 || errno != EINTR)
+			break;
+	}
+	if (tty >= 0)
+		::close(tty);
+}
+#endif
 
 void copyToClipboard(const QString& text)
 {

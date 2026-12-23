@@ -57,6 +57,8 @@ terminal UI.
 - Enter and Esc in a dialog, and a button press, reach the dialog as an event queued with `putEvent`, which the next
   `getEvent` returns. A dialog opened before then takes that event. A `getEvent` override that ends its dialog fetches
   nothing in that call, or the closing dialog would handle the event.
+- Turbo Vision sends the terminal only the cells that changed. What `writeToTerminal` draws stays until Turbo Vision
+  writes to the same cells, and is not redrawn. `TScreen::screenBuffer` holds the screen as Turbo Vision drew it.
 
 ## Terminal input
 

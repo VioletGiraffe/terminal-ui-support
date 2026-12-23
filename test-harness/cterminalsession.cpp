@@ -202,7 +202,7 @@ bool CTerminalSession::hasExited()
 #else
 
 CTerminalSession::CTerminalSession(const Program& program, int rows, int columns) :
-	_screen(rows, columns)
+	_screen(rows, columns, program.sixel)
 {
 	// Everything the child needs exists before the fork: between fork and exec only async-signal-safe calls are allowed
 	const QByteArray path = QFile::encodeName(program.path);
