@@ -11,6 +11,7 @@ RESTORE_COMPILER_WARNINGS
 #include <expected>
 
 class TGroup;
+struct TEvent;
 
 // Whether a program's output stays on screen until Enter is pressed. The prompt names QCoreApplication::applicationName().
 enum class WaitForEnter : uint8_t { No, Yes, AfterFailure };
@@ -22,6 +23,9 @@ enum class WaitForEnter : uint8_t { No, Yes, AfterFailure };
 // The clipboard of the computer the user types on: over SSH the terminal's (OSC 52), otherwise Turbo Vision's choice.
 // Neither path reports whether the copy arrived.
 void copyToClipboard(const QString& text);
+
+// Whether the event is Ctrl+Space pressed. A terminal without an extended keyboard protocol sends the byte of Ctrl+@ for it.
+[[nodiscard]] bool isCtrlSpace(const TEvent& event);
 
 // Must be called once the application is constructed and in its resume(): Turbo Vision enables win32-input-mode whenever it sets up the console.
 // In that mode Windows Terminal sends each key as a ~20-byte sequence, which SSH can deliver in two parts.

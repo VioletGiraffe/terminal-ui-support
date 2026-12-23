@@ -19,7 +19,7 @@ terminal UI.
 | A list's cursor, scrolling, keys and mouse | `src/ctuirowlist.{h,cpp}` |
 | A dialog's fields, and field histories kept in `QSettings` | `src/ctuifields.{h,cpp}` |
 | Turbo Vision's application palette in RGB | `src/ctuistockpalette.{h,cpp}` |
-| Running a program in the terminal, the clipboard, win32-input-mode | `src/ctuiterminal.{h,cpp}` |
+| Running a program in the terminal, the clipboard, win32-input-mode, Ctrl+Space | `src/ctuiterminal.{h,cpp}` |
 | Qt's messages in a log file | `src/ctuilogfile.{h,cpp}` |
 | Tests: an application in a pseudo-terminal, and the screen it draws | `test-harness/cterminalsession.{h,cpp}`, `test-harness/cterminalscreen.{h,cpp}` |
 | Tests: keys and mouse input as a terminal sends them | `test-harness/terminalinput.h` |
@@ -70,6 +70,8 @@ terminal UI.
     far2l's): all of them.
   - Any other terminal sends control bytes. Ctrl+H, Ctrl+I, Ctrl+J, Ctrl+M and Ctrl+[ arrive as Backspace, Tab, Enter,
     Enter and Esc; Ctrl+Shift+letter as Ctrl+letter; Ctrl+digit and most Ctrl+punctuation not at all.
+- Ctrl+Space arrives on every terminal, as Ctrl+@ where control bytes are sent. A Windows console turns that byte into
+  Ctrl+Shift+2. `TEditor` inserts the space, the `@` or the `2` as text: use `isCtrlSpace` first.
 - Ctrl+C, Ctrl+Z, Ctrl+S and Ctrl+Q arrive as keys: Turbo Vision turns off the terminal's handling of them.
 - The terminal emulator's own shortcuts never arrive, such as Windows Terminal's Ctrl+Tab, Ctrl+V and Ctrl+Shift+D.
   Inside tmux, its prefix key (Ctrl+B by default) does not arrive either.

@@ -1,7 +1,9 @@
 #include "ctuiterminal.h"
 
 #define Uses_TClipboard
+#define Uses_TEvent
 #define Uses_TGroup
+#define Uses_TKeys
 #define Uses_TProgram
 #define Uses_TScreen
 DISABLE_COMPILER_WARNINGS
@@ -188,4 +190,16 @@ void copyToClipboard(const QString& text)
 	}
 #endif
 	TClipboard::setText(TStringView{ utf8.constData(), (size_t)utf8.size() });
+}
+
+bool isCtrlSpace(const TEvent& event)
+{
+	if (event.what != evKeyDown || !(event.keyDown.controlKeyState & kbCtrlShift) || (event.keyDown.controlKeyState & kbAltShift))
+		return false;
+	// Under far2l the event has the space bar's scan code alone.
+	// A Windows console turns the byte of Ctrl+@ into Ctrl+Shift+2, as over SSH.
+	static constexpr uchar spaceBarScanCode = 0x39, digit2ScanCode = 0x03;
+	const uchar character = event.keyDown.charScan.charCode, scanCode = event.keyDown.charScan.scanCode;
+	return character == ' ' || character == '@' || scanCode == spaceBarScanCode
+		|| (scanCode == digit2ScanCode && (event.keyDown.controlKeyState & kbShift));
 }
