@@ -78,3 +78,14 @@ terminal UI.
 - The terminal emulator's own shortcuts never arrive, such as Windows Terminal's Ctrl+Tab, Ctrl+V and Ctrl+Shift+D.
   Inside tmux, its prefix key (Ctrl+B by default) does not arrive either.
 - Ctrl+letter other than H, I, J and M therefore arrives on every terminal, unless the terminal emulator binds it.
+
+## Mouse input
+
+- Of input that arrives together, Turbo Vision reads a key before the mouse events. A test waits for a click's effect before it
+  sends a key.
+- `mouseEvent()` drops keys and commands until it has a mouse event. `evMouseAuto` does not come while the pointer rests: to
+  repeat an action under a held button, read with `getEvent()`, which returns `evNothing` when no input arrives for a moment.
+- `popupMenu()` can open under the pointer near the screen's edges, and a button's release on an item chooses it. Read the
+  release before opening the menu.
+- `TEditor` takes a first click, right button included, for the focus alone, unlike a view with `ofFirstClick`.
+- Most terminals keep Shift+click for their own text selection. Ctrl arrives in `controlKeyState`.

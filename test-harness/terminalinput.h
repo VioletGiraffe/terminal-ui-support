@@ -43,10 +43,33 @@ inline constexpr std::string_view Up = "\x1b[A", Down = "\x1b[B", Right = "\x1b[
 }
 
 // The mouse as xterm's SGR mouse mode sends it. Columns and rows are screen cells, counted from 0.
+// Wait for the effect on the screen before sending a key: of input that arrives together, Turbo Vision reads a key before the mouse.
+// There is no Shift: most terminals keep a click with it for their own text selection.
 namespace TerminalMouse {
+[[nodiscard]] inline QString leftPress(int column, int row)
+{
+	return QStringLiteral("\x1b[<0;%1;%2M").arg(column + 1).arg(row + 1);
+}
+
+// Moves the pointer here with the left button down
+[[nodiscard]] inline QString leftDragTo(int column, int row)
+{
+	return QStringLiteral("\x1b[<32;%1;%2M").arg(column + 1).arg(row + 1);
+}
+
+[[nodiscard]] inline QString leftRelease(int column, int row)
+{
+	return QStringLiteral("\x1b[<0;%1;%2m").arg(column + 1).arg(row + 1);
+}
+
 [[nodiscard]] inline QString leftClick(int column, int row)
 {
-	return QStringLiteral("\x1b[<0;%1;%2M\x1b[<0;%1;%2m").arg(column + 1).arg(row + 1);
+	return leftPress(column, row) + leftRelease(column, row);
+}
+
+[[nodiscard]] inline QString ctrlLeftClick(int column, int row)
+{
+	return QStringLiteral("\x1b[<16;%1;%2M\x1b[<16;%1;%2m").arg(column + 1).arg(row + 1);
 }
 
 [[nodiscard]] inline QString rightClick(int column, int row)
